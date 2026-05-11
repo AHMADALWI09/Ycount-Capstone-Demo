@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y-Count Smart Dashboard Demo</title>
+  <style>
+    :root{
+      --blue:#0b4f8a;
+      --blue2:#0879bd;
+      --cyan:#00a6d6;
+      --yellow:#f6b21a;
+      --green:#12b76a;
+      --red:#f04438;
+      --orange:#f79009;
+      --purple:#7a5af8;
+      --ink:#101828;
+      --muted:#667085;
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --line:#e4e7ec;
+      --soft:#eef6ff;
+      --shadow:0 18px 45px rgba(16,24,40,.10);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+    body{background:linear-gradient(135deg,#edf6ff,#f8fbff 45%,#fff);color:var(--ink)}
+    .app{min-height:100vh;display:grid;grid-template-columns:280px 1fr}
+    aside{background:linear-gradient(180deg,#0b2542,#102033);color:#fff;padding:24px;position:sticky;top:0;height:100vh;overflow:auto}
+    .logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+    .logo-mark{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--blue2));display:grid;place-items:center;font-weight:900;box-shadow:0 10px 30px rgba(0,166,214,.3)}
+    .logo h1{font-size:19px;line-height:1.1}.logo small{color:rgba(255,255,255,.65)}
+    .menu-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.45);margin:22px 0 10px}
+    .menu-item{padding:13px 14px;border-radius:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.82);font-weight:700;font-size:14px;background:rgba(255,255,255,.045)}
+    .menu-item.active{background:linear-gradient(135deg,var(--blue2),var(--cyan));color:#fff;box-shadow:0 10px 28px rgba(0,166,214,.22)}
+    .side-box{margin-top:24px;padding:16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+    .side-box h3{font-size:14px;margin-bottom:8px}.side-box p{font-size:12px;color:rgba(255,255,255,.68);line-height:1.5}
+    main{padding:24px 28px 40px;overflow:hidden}
+    .topbar{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}
+    .title h2{font-size:30px;letter-spacing:-.8px}.title p{color:var(--muted);margin-top:4px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer}.btn-primary{background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;box-shadow:var(--shadow)}.btn-light{background:white;color:var(--blue);border:1px solid var(--line)}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 25px rgba(16,24,40,.06)}
+    .kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.icon{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:var(--soft);font-size:22px}.trend{font-size:12px;font-weight:900;padding:5px 8px;border-radius:99px}.up{background:#ecfdf3;color:#027a48}.down{background:#fff1f3;color:#b42318}.mid{background:#fffaeb;color:#b54708}
+    .kpi h3{font-size:30px;margin-bottom:2px}.kpi p{font-size:13px;color:var(--muted);font-weight:700}.bar{height:8px;background:#eef2f6;border-radius:999px;overflow:hidden;margin-top:12px}.bar span{height:100%;display:block;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+    .grid{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-bottom:18px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+    .card h3{font-size:18px;margin-bottom:4px}.card-sub{font-size:13px;color:var(--muted);margin-bottom:16px}.chart{height:250px;display:flex;align-items:end;gap:12px;border-bottom:1px solid var(--line);padding-top:20px}.col{flex:1;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--cyan),var(--blue));position:relative;min-height:30px}.col small{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;font-weight:700}.col b{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px}
+    .status-list{display:grid;gap:11px}.status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:16px;background:#f8fbff;border:1px solid var(--line)}.status-left{display:flex;align-items:center;gap:10px}.pill{font-size:11px;font-weight:900;padding:6px 9px;border-radius:999px}.ok{background:#ecfdf3;color:#027a48}.warn{background:#fffaeb;color:#b54708}.bad{background:#fff1f3;color:#b42318}.info{background:#eff8ff;color:#175cd3}.purple{background:#f4f3ff;color:#5925dc}
+    table{width:100%;border-collapse:collapse;overflow:hidden}th{text-align:left;background:#f8fbff;color:#475467;font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:13px;border-bottom:1px solid var(--line)}td{padding:14px 13px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}tr:hover td{background:#fbfdff}.loc{font-weight:900;color:var(--blue)}.sku{font-weight:800}.muted{color:var(--muted)}
+    .upload-box{border:2px dashed #b9dff4;border-radius:22px;padding:22px;background:#f2faff;text-align:center}.upload-box h4{margin:8px 0}.upload-box p{font-size:13px;color:var(--muted)}
+    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.step{background:#f8fbff;border:1px solid var(--line);border-radius:18px;padding:14px}.step-no{width:30px;height:30px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:900;margin-bottom:10px}.step h4{font-size:14px;margin-bottom:4px}.step p{font-size:12px;color:var(--muted);line-height:1.4}
+    .device{background:#102033;border-radius:28px;padding:14px;box-shadow:var(--shadow)}.phone{background:white;border-radius:22px;padding:16px;min-height:430px}.phone-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.scan{height:120px;border-radius:18px;background:linear-gradient(135deg,#e8f6ff,#f9fbff);border:1px solid var(--line);display:grid;place-items:center;text-align:center;margin-bottom:14px}.scan b{font-size:32px;color:var(--blue)}.input{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:13px}.sync{padding:14px;border-radius:16px;background:#ecfdf3;color:#027a48;font-weight:900;text-align:center;margin-top:12px}
+    .integration{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.int-card{padding:16px;border-radius:18px;background:#f8fbff;border:1px solid var(--line);text-align:center}.int-card h4{margin-top:8px}.int-card p{font-size:12px;color:var(--muted);margin-top:4px}
+    .footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+    @media(max-width:1200px){.app{grid-template-columns:1fr}aside{position:relative;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.grid,.grid-2,.grid-3{grid-template-columns:1fr}.flow,.integration{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){main{padding:18px}.topbar{flex-direction:column;align-items:flex-start}.kpis,.flow,.integration{grid-template-columns:1fr}.table-wrap{overflow-x:auto}table{min-width:900px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">
+      <div class="logo-mark">YC</div>
+      <div><h1>Y-Count Smart</h1><small>Capstone Dashboard Demo</small></div>
+    </div>
+    <div class="menu-title">Main Menu</div>
+    <div class="menu-item active">📊 Dashboard <span>01</span></div>
+    <div class="menu-item">📥 Excel Upload <span>02</span></div>
+    <div class="menu-item">📶 Offline Sync <span>03</span></div>
+    <div class="menu-item">⚠️ Discrepancy Alert <span>04</span></div>
+    <div class="menu-item">🔁 Recount Queue <span>05</span></div>
+    <div class="menu-item">📦 UOM Conversion <span>06</span></div>
+    <div class="menu-item">🔗 ASRS / ACR / GeekPlus <span>07</span></div>
+    <div class="menu-item">📄 Reports <span>08</span></div>
+    <div class="menu-title">Presentation Message</div>
+    <div class="side-box">
+      <h3>Project Difference</h3>
+      <p>This proposal is not just a UI change. It adds offline capability, Excel upload, real-time discrepancy alerts, flexible UOM, smart validation, and automation integration readiness.</p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="title">
+        <h2>Enhanced Y-Count Dashboard</h2>
+        <p>Real-time stock count monitoring, discrepancy control, offline sync, and operational visibility.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-light">Export Report</button>
+        <button class="btn btn-light">Upload Excel</button>
+        <button class="btn btn-primary">Start New Count</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="kpi-top"><div class="icon">📍</div><span class="trend up">+18%</span></div><h3>320</h3><p>Total Locations</p><div class="bar"><span style="width:92%"></span></div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="icon">✅</div><span class="trend up">78%</span></div><h3>249</h3><p>Completed Count</p><div class="bar"><span style="width:78%"></span></div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="icon">⚠️</div><span class="trend down">12</span></div><h3>12</h3><p>Discrepancies</p><div class="bar"><span style="width:38%;background:linear-gradient(90deg,var(--orange),var(--red))"></span></div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="icon">🔁</div><span class="trend mid">Action</span></div><h3>8</h3><p>Pending Recount</p><div class="bar"><span style="width:28%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></span></div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="icon">📶</div><span class="trend up">Synced</span></div><h3>5</h3><p>Offline Queue</p><div class="bar"><span style="width:55%;background:linear-gradient(90deg,var(--purple),var(--cyan))"></span></div></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Daily Count Completion Trend</h3>
+        <p class="card-sub">Supervisor can monitor count progress by day and identify delays earlier.</p>
+        <div class="chart">
+          <div class="col" style="height:45%"><b>42</b><small>Mon</small></div>
+          <div class="col" style="height:62%"><b>58</b><small>Tue</small></div>
+          <div class="col" style="height:78%"><b>73</b><small>Wed</small></div>
+          <div class="col" style="height:56%"><b>52</b><small>Thu</small></div>
+          <div class="col" style="height:90%"><b>84</b><small>Fri</small></div>
+          <div class="col" style="height:70%"><b>65</b><small>Sat</small></div>
+          <div class="col" style="height:38%"><b>36</b><small>Sun</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Live Exception Centre</h3>
+        <p class="card-sub">Immediate action list for discrepancy, reserved quantity, and sync issues.</p>
+        <div class="status-list">
+          <div class="status-row"><div class="status-left">⚠️ <div><b>Reserved Qty Mismatch</b><br><span class="muted">A1-03-02 / SKU 88120</span></div></div><span class="pill bad">Recount</span></div>
+          <div class="status-row"><div class="status-left">📶 <div><b>Offline Records Ready</b><br><span class="muted">5 records pending sync</span></div></div><span class="pill warn">Sync</span></div>
+          <div class="status-row"><div class="status-left">📦 <div><b>UOM Converted</b><br><span class="muted">KG to Gram auto-calculated</span></div></div><span class="pill ok">Done</span></div>
+          <div class="status-row"><div class="status-left">🔗 <div><b>ASRS Location Update</b><br><span class="muted">System qty refreshed</span></div></div><span class="pill info">Live</span></div>
+          <div class="status-row"><div class="status-left">🔢 <div><b>Serial Scan Required</b><br><span class="muted">Selected operation only</span></div></div><span class="pill purple">Scan</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>Excel Upload Centre</h3>
+        <p class="card-sub">Upload predefined locations, SKU, PID, or count results instead of manual entry.</p>
+        <div class="upload-box">
+          <div style="font-size:42px">📥</div>
+          <h4>Drop Excel Template Here</h4>
+          <p>Supports Location / SKU / PID / UOM / Count Result</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Offline Mode</h3>
+        <p class="card-sub">Continue counting even when wireless connection is unstable.</p>
+        <div class="status-list">
+          <div class="status-row"><span>Offline Count Saved</span><span class="pill ok">23</span></div>
+          <div class="status-row"><span>Pending Upload</span><span class="pill warn">5</span></div>
+          <div class="status-row"><span>Sync Failed</span><span class="pill bad">1</span></div>
+          <div class="status-row"><span>Last Sync</span><span class="pill info">10:42 AM</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Smart Quantity Logic</h3>
+        <p class="card-sub">Supports Available or Available + Reserved depending on picking activity.</p>
+        <div class="status-list">
+          <div class="status-row"><span>Available Qty</span><b>1,250</b></div>
+          <div class="status-row"><span>Reserved Qty</span><b>300</b></div>
+          <div class="status-row"><span>System Logic</span><span class="pill info">Available + Reserved</span></div>
+          <div class="status-row"><span>Expected Count</span><b>1,550</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3>Count Progress Table</h3>
+        <p class="card-sub">Detailed operational view by location, SKU, user, status, and discrepancy result.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Location</th><th>SKU / PID</th><th>UOM</th><th>System Qty</th><th>Physical Count</th><th>Status</th><th>Assigned User</th></tr></thead>
+            <tbody>
+              <tr><td class="loc">A1-03-02</td><td><span class="sku">SKU-88120</span><br><span class="muted">PID: P-10021</span></td><td>KG</td><td>1,550</td><td>1,520</td><td><span class="pill bad">Discrepancy</span></td><td>Alwi</td></tr>
+              <tr><td class="loc">B2-05-01</td><td><span class="sku">SKU-77201</span><br><span class="muted">PID: P-10022</span></td><td>PCS</td><td>480</td><td>480</td><td><span class="pill ok">Matched</span></td><td>Ops Team A</td></tr>
+              <tr><td class="loc">C4-01-08</td><td><span class="sku">SKU-66210</span><br><span class="muted">PID: P-10023</span></td><td>Bottle</td><td>96</td><td>96</td><td><span class="pill ok">Matched</span></td><td>Ops Team B</td></tr>
+              <tr><td class="loc">ASRS-12-04</td><td><span class="sku">SKU-55302</span><br><span class="muted">PID: P-10024</span></td><td>Carton</td><td>210</td><td>Pending</td><td><span class="pill warn">In Progress</span></td><td>Inventory</td></tr>
+              <tr><td class="loc">GEEK-07-09</td><td><span class="sku">SKU-44218</span><br><span class="muted">PID: P-10025</span></td><td>Meter</td><td>3,200</td><td>3,200</td><td><span class="pill info">Auto Converted</span></td><td>Ops Team C</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mobile Counting Mockup</h3>
+        <p class="card-sub">Cleaner field entry for warehouse users using tablet or handheld device.</p>
+        <div class="device">
+          <div class="phone">
+            <div class="phone-head"><b>Y-Count Mobile</b><span class="pill ok">Online</span></div>
+            <div class="scan"><div><b>▦</b><br><span class="muted">Scan Barcode / QR / Serial No.</span></div></div>
+            <div class="input"><b>Location</b><br>A1-03-02</div>
+            <div class="input"><b>SKU / PID</b><br>SKU-88120 / P-10021</div>
+            <div class="input"><b>Count Entry</b><br>1.52 Ton → Auto converted to 1,520 KG</div>
+            <div class="input"><b>System Logic</b><br>Available + Reserved</div>
+            <div class="sync">Submit Count Result</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <h3>Enhanced End-to-End Workflow</h3>
+      <p class="card-sub">Proposed workflow to make Y-Count more practical, faster, and easier for Operations.</p>
+      <div class="flow">
+        <div class="step"><div class="step-no">1</div><h4>Prepare Count</h4><p>Upload Excel list for location, SKU, PID, and required count scope.</p></div>
+        <div class="step"><div class="step-no">2</div><h4>Assign Task</h4><p>Allocate counting tasks by zone, user, operation, or priority.</p></div>
+        <div class="step"><div class="step-no">3</div><h4>Count Anywhere</h4><p>Count via web, tablet, handheld device, online or offline.</p></div>
+        <div class="step"><div class="step-no">4</div><h4>Smart Validate</h4><p>Check UOM, EAN, serial number, reserved qty, and discrepancy rule.</p></div>
+        <div class="step"><div class="step-no">5</div><h4>Recount / Close</h4><p>Auto-notify recount, finalize result, and generate report.</p></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <h3>Future Integration Readiness</h3>
+      <p class="card-sub">The proposed enhancement can support warehouse digitalization and automation expansion.</p>
+      <div class="integration">
+        <div class="int-card"><div style="font-size:34px">🏗️</div><h4>ASRS</h4><p>Auto-sync automated storage locations and system quantity.</p></div>
+        <div class="int-card"><div style="font-size:34px">🤖</div><h4>ACR</h4><p>Support robot-assisted location update and count preparation.</p></div>
+        <div class="int-card"><div style="font-size:34px">📦</div><h4>GeekPlus</h4><p>Improve visibility for automated warehouse count areas.</p></div>
+        <div class="int-card"><div style="font-size:34px">🔗</div><h4>WX3 / SAP</h4><p>Future integration for inventory movement and master data alignment.</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Capstone Justification Summary</h3>
+      <p class="card-sub">Key points to explain why this project is different from current Y-Count usage.</p>
+      <div class="status-list">
+        <div class="status-row"><b>1. Not only UI improvement</b><span class="pill info">Operational Enhancement</span></div>
+        <div class="status-row"><b>2. Adds offline stock counting capability</b><span class="pill ok">Reduces downtime</span></div>
+        <div class="status-row"><b>3. Adds Excel upload for bulk count preparation and results</b><span class="pill ok">Reduces manual entry</span></div>
+        <div class="status-row"><b>4. Adds real-time discrepancy and recount alert</b><span class="pill warn">Faster action</span></div>
+        <div class="status-row"><b>5. Adds flexible UOM and automatic conversion</b><span class="pill purple">Less calculation error</span></div>
+        <div class="status-row"><b>6. Aligns Available and Available + Reserved quantity logic</b><span class="pill info">Better reconciliation</span></div>
+        <div class="status-row"><b>7. Supports future ASRS / ACR / GeekPlus integration</b><span class="pill ok">Digitalization ready</span></div>
+      </div>
+    </section>
+
+    <div class="footer">Prepared for Capstone Presentation • Y-Count Smart Dashboard Demo • Alwi 2026 v2</div>
+  </main>
+</div>
+</body>
+</html>
